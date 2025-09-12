@@ -1,39 +1,24 @@
 import express from "express";
-import type { Application } from "express";
-import { ApolloServer } from "@apollo/server";
-import { expressMiddleware } from '@as-integrations/express5';
-import pkg from 'body-parser';
-const { json } = pkg;
+import startApolloServer from "./graphql/index.js";
+import { expressMiddleware } from "@as-integrations/express5";
 
-const typeDefs = `#graphql
-  type Query {
-    hello: String
-  }
-`;
+async function init() {
 
-const resolvers = {
-  Query: {
-    hello: () => "Hello from Apollo Server v4!"
-  }
-};
+  const app = express();
+  const PORT = process.env.PORT || 8000;
 
-async function startServer() {
-  const app: Application = express();
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
 
-  const server = new ApolloServer({ typeDefs, resolvers });
-  await server.start();
-
-  app.use("/graphql", json(), expressMiddleware(server));
-
-  app.use("/", json(), (req, res) => {
-    console.log("Server is running...");
-    res.send("Hello from Thread App");
+  app.get("/", (req, res) => {
+    res.send("Node server running...");
   });
 
+  app.use("/graphql", expressMiddleware(await startApolloServer()));
 
-  app.listen(4000, () => {
-    console.log("🚀 Server ready at http://localhost:4000/graphql");
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);  
   });
 }
 
-startServer();
+init();

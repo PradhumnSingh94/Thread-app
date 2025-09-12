@@ -1,0 +1,86 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+// generator client {
+//   provider = "prisma-client-js"
+//   output   = "../src/generated/prisma"
+// }
+
+// datasource db {
+//  provider = "postgresql"
+//  url      = env("DATABASE_URL")
+//}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  password  String
+  name  String
+  profileImgUrl String @default("https://avatar.iran.liara.run/public/44")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  blogs     Blog[]    // relation: user → blogs
+  comments  Comment[] // relation: user → comments
+  likes     Like[]    // relation: user → likes
+
+  @@map("users")
+}
+
+model Blog {
+  id        String    @id @default(uuid())
+  title     String
+  body      String
+  imageUrl  String?   // optional blog image
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  authorId  String
+  author    User      @relation(fields: [authorId], references: [id])
+
+  comments  Comment[]
+  likes     Like[]
+
+  @@map("blogs")
+}
+
+model Comment {
+  id        String    @id @default(uuid())
+  body      String
+  createdAt DateTime  @default(now())
+
+  userId    String
+  blogId    String
+
+  user      User @relation(fields: [userId], references: [id])
+  blog      Blog @relation(fields: [blogId], references: [id])
+
+  @@map("comments")
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  userId    String
+  blogId    String
+
+  user      User @relation(fields: [userId], references: [id])
+  blog      Blog @relation(fields: [blogId], references: [id])
+
+  @@map("likes")
+  @@unique([userId, blogId]) // Prevent duplicate likes by same user
+}

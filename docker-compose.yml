@@ -1,0 +1,18 @@
+version: '3.4'
+services:
+  mysql:
+    container_name: threads-mysqlDB
+    image: mysql:latest
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: threadsdb
+      MYSQL_USER: threads
+      MYSQL_PASSWORD: threads123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:
